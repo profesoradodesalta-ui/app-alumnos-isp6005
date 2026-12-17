@@ -50,15 +50,15 @@ else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-blac
 else h=`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">Próximamente</div>`;
 contenidoSector.innerHTML=h;mostrar("vistaSector");}
 
-async function cargarInscripciones(){try{const r=cacheInsc||await api({accion:"getMisInscripciones",dni:dniActual});cacheInsc=r;if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
+function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
 const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><div><p class="font-bold">${x.materia}</p><p class="text-xs text-gray-400 font-bold mt-1">${String(x.llamado).includes("1")?"1° Llamado":String(x.llamado).includes("2")?"2° Llamado":""}${x.periodo?" · "+x.periodo:""}</p></div><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
 let h="";
 if(pend.length)h+=`<h3 class="font-black text-sm text-amber-600 mb-2">⏳ PENDIENTES DE CONFIRMACIÓN (${pend.length})</h3><div class="space-y-3 mb-6">${pend.map(x=>card(x,"bg-amber-100 text-amber-700","PENDIENTE")).join("")}</div>`;
 if(conf.length)h+=`<h3 class="font-black text-sm text-green-600 mb-2">✅ CONFIRMADAS (${conf.length})</h3><div class="space-y-3 mb-6">${conf.map(x=>card(x,"bg-green-100 text-green-700","CONFIRMADA")).join("")}</div>`;
 if(bajas.length)h+=`<h3 class="font-black text-sm text-gray-400 mb-2">BAJAS (${bajas.length})</h3><div class="space-y-3">${bajas.map(x=>card(x,"bg-gray-100 text-gray-500","BAJA")).join("")}</div>`;
-contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No tenés inscripciones</div>`;
-}catch(e){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}}
+contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No tenés inscripciones</div>`;}
+async function cargarInscripciones(){if(cacheInsc)pintarInscripciones(cacheInsc);try{const r=await api({accion:"getMisInscripciones",dni:dniActual});if(r.ok){cacheInsc=r;if(tituloSector.textContent==="MIS INSCRIPCIONES")pintarInscripciones(r);}}catch(e){if(!cacheInsc)contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}}
 
 async function cargarFechas(){const c=document.getElementById("fechasBtns");try{const r=await api({accion:"getFechasExamenes",carrera:alumno.carrera,turno:alumno.turno});if(!r.ok||(!r.ordinarios&&!r.extraordinarios)){c.innerHTML=`<a href="https://isp-sal.infd.edu.ar/sitio/fecha-de-examenes/" target="_blank" class="block text-center p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Ver fechas en la web</a>`;return;}
 c.innerHTML=(r.ordinarios?`<a href="${r.ordinarios}" target="_blank" class="block text-center p-4 rounded-2xl bg-[#1B7FA6] text-white font-black">ORDINARIOS</a>`:"")+(r.extraordinarios?`<a href="${r.extraordinarios}" target="_blank" class="block text-center p-4 rounded-2xl border-2 border-[#8B1220] text-[#8B1220] font-black">EXTRAORDINARIOS</a>`:"");
