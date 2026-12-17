@@ -52,7 +52,7 @@ contenidoSector.innerHTML=h;mostrar("vistaSector");}
 
 async function cargarInscripciones(){try{const r=await api({accion:"getMisInscripciones",dni:dniActual});if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
-const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><p class="font-bold">${x.materia}</p><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
+const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><div><p class="font-bold">${x.materia}</p><p class="text-xs text-gray-400 font-semibold">${String(x.llamado).includes("1")?"1° Llamado":String(x.llamado).includes("2")?"2° Llamado":x.llamado||""}</p></div><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
 let h="";
 if(pend.length)h+=`<h3 class="font-black text-sm text-amber-600 mb-2">⏳ PENDIENTES DE CONFIRMACIÓN (${pend.length})</h3><div class="space-y-3 mb-6">${pend.map(x=>card(x,"bg-amber-100 text-amber-700","PENDIENTE")).join("")}</div>`;
 if(conf.length)h+=`<h3 class="font-black text-sm text-green-600 mb-2">✅ CONFIRMADAS (${conf.length})</h3><div class="space-y-3 mb-6">${conf.map(x=>card(x,"bg-green-100 text-green-700","CONFIRMADA")).join("")}</div>`;
