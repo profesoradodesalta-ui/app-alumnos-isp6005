@@ -10,6 +10,8 @@
 <button onclick="login()" id="btnLogin" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold text-lg">Ingresar</button>
 <p id="msgLogin" class="text-center text-sm min-h-[20px]"></p>
 <button onclick="mostrar('vistaCrear')" class="w-full text-[#1B4F9C] font-semibold">Primera vez · Crear contraseña</button>
+<button id="btnInstalar" onclick="instalarApp()" class="hidden w-full p-4 rounded-2xl bg-[#1B7FA6] text-white font-black text-lg">📲 INSTALAR APP</button>
+<p id="msgInstalar" class="text-center text-sm text-gray-500"></p>  
 </div></section>
 <!-- CREAR -->
 <section id="vistaCrear" class="px-6 pt-10 hidden">
@@ -77,4 +79,15 @@ c.innerHTML=`<div class="flex gap-3"><button id="btnOrd" onclick="verFecha('ordi
 verFecha("ordinarias");}
 async function guardarDatos(){const m=document.getElementById("msgDatos");m.textContent="Guardando...";try{const d={accion:"guardarDatos",dni:dniActual};["celular","correo","domicilio","localidad","fechaNac","contactoEmergencia"].forEach(k=>d[k]=document.getElementById("dp_"+k).value);const r=await api(d);m.textContent=r.ok?"✅ Datos actualizados":("❌ "+(r.error||"No se pudo guardar"));}catch(e){m.textContent="❌ Error de conexión: "+e.message;}}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(!document.getElementById("vistaLogin").classList.contains("hidden"))login();else if(!document.getElementById("vistaCrear").classList.contains("hidden"))crear();});
-</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script></body></html>
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script><script>
+let promptInstalar=null;
+const esIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const yaInstalada=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!yaInstalada&&(esIOS))document.getElementById("btnInstalar").classList.remove("hidden");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInstalar=e;if(!yaInstalada)document.getElementById("btnInstalar").classList.remove("hidden");});
+async function instalarApp(){
+  if(promptInstalar){promptInstalar.prompt();const r=await promptInstalar.userChoice;if(r.outcome==="accepted")document.getElementById("btnInstalar").classList.add("hidden");promptInstalar=null;}
+  else if(esIOS){document.getElementById("msgInstalar").textContent="En iPhone: tocá Compartir ⬆️ y después Agregar a inicio";}
+}
+window.addEventListener("appinstalled",()=>document.getElementById("btnInstalar").classList.add("hidden"));
+</script></body></html>
