@@ -4,7 +4,7 @@
 <body><main class="max-w-[430px] mx-auto min-h-screen bg-[#F8F7F5] relative pb-24">
 <!-- LOGIN -->
 <section id="vistaLogin" class="px-6 pt-10 relative">
-<img src="personaje.png" class="absolute right-3 top-3 w-16 h-16 object-contain pointer-events-none isi">
+<img src="isi-saluda.png" class="absolute right-3 top-3 w-16 h-20 object-contain pointer-events-none isi">
 <div class="text-center"><img src="logo.jpg" class="w-36 h-36 object-contain mx-auto rounded-3xl card bg-white p-2"><h1 class="text-2xl font-black mt-4 text-[#7A0E1A]">APP ALUMNOS</h1><p class="text-sm text-gray-500">Instituto Superior del Profesorado de Salta N° 6005</p></div>
 <div class="mt-8 space-y-3">
 <input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI · 8 dígitos" class="w-full p-4 rounded-2xl border-2 border-gray-200 text-lg bg-white">
@@ -53,7 +53,7 @@ ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicil
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===4){h=`<div class="bg-white rounded-3xl card p-6 text-center">
-<img src="personaje.png" class="w-32 h-32 object-contain mx-auto isi">
+<img src="isi.gif" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
 <p class="text-sm text-gray-500 mt-1">Te ayudo a moverte por la app. ¿Qué necesitás?</p>
 <div class="space-y-3 mt-5 text-left">
@@ -72,7 +72,7 @@ else{const esBaja=t==="baja";tituloSector.textContent=esBaja?"BAJA DE EXAMEN":"I
 contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden relative" style="height:78vh">
   <div id="cargandoFrame" class="absolute inset-0 bg-[#F8F7F5] flex flex-col items-center justify-center gap-4 z-10">
     <div class="bg-white rounded-3xl card px-5 py-3 font-black text-[#7A0E1A] animate-bounce">¡Ya casi! Cargando...</div>
-<img src="personaje.png" class="w-36 h-36 object-contain isi">
+<img src="isi.gif" class="w-44 h-44 object-contain mix-blend-multiply">
     <div class="w-10 h-10 rounded-full border-4 border-gray-200 border-t-[#8B1220] animate-spin"></div>
     <p class="font-black text-[#7A0E1A]">Cargando...</p>
   </div>
@@ -85,7 +85,7 @@ let h="";
 if(pend.length)h+=`<h3 class="font-black text-sm text-amber-600 mb-2">⏳ PENDIENTES DE CONFIRMACIÓN (${pend.length})</h3><div class="space-y-3 mb-6">${pend.map(x=>card(x,"bg-amber-100 text-amber-700","PENDIENTE")).join("")}</div>`;
 if(conf.length)h+=`<h3 class="font-black text-sm text-green-600 mb-2">✅ CONFIRMADAS (${conf.length})</h3><div class="space-y-3 mb-6">${conf.map(x=>card(x,"bg-green-100 text-green-700","CONFIRMADA")).join("")}</div>`;
 if(bajas.length)h+=`<h3 class="font-black text-sm text-gray-400 mb-2">BAJAS (${bajas.length})</h3><div class="space-y-3">${bajas.map(x=>card(x,"bg-gray-100 text-gray-500","BAJA")).join("")}</div>`;
-contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center"><img src="personaje.png" class="w-28 h-28 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no te inscribiste</p><p class="text-sm text-gray-500">Cuando te inscribas a una mesa, aparece acá.</p></div>`;}
+contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center"><img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no te inscribiste</p><p class="text-sm text-gray-500">Cuando te inscribas a una mesa, aparece acá.</p></div>`;}
 async function cargarInscripciones(){if(cacheInsc)pintarInscripciones(cacheInsc);try{const r=await api({accion:"getMisInscripciones",dni:dniActual});if(r.ok){cacheInsc=r;if(tituloSector.textContent==="MIS INSCRIPCIONES")pintarInscripciones(r);}}catch(e){if(!cacheInsc)contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}}
 const FECHAS_LINKS={"TURISMO":{ordinarias:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSRPRlJzId4jP5cTbyQhDKFlKPI5F0n-s_3kPf9YghmvOAeMMcJl8uttcPcnM5Lqg/pubhtml?single=true&gid=559471849",extraordinarias:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSRPRlJzId4jP5cTbyQhDKFlKPI5F0n-s_3kPf9YghmvOAeMMcJl8uttcPcnM5Lqg/pubhtml?single=true&gid=2022014211"}};
 let fechasActual=null;
@@ -112,7 +112,7 @@ window.addEventListener("appinstalled",()=>document.getElementById("btnInstalar"
 async function cargarRecibos(){
   try{
     const r=await api({accion:"getMisRecibos",dni:dniActual});
-    if(!r.ok||!r.recibos.length){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center"><img src="personaje.png" class="w-28 h-28 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no tenés recibos</p><p class="text-sm text-gray-500">Cuando confirmes un pago, tu recibo aparece acá.</p></div>`;return;}
+    if(!r.ok||!r.recibos.length){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center"><img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no tenés recibos</p><p class="text-sm text-gray-500">Cuando confirmes un pago, tu recibo aparece acá.</p></div>`;return;}
     contenidoSector.innerHTML=r.recibos.map(x=>`
       <div class="bg-white rounded-3xl card p-5 mb-4">
         <div class="flex items-center justify-between gap-3">
