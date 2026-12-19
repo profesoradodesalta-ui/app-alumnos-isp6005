@@ -50,7 +50,7 @@ if(i===0){h=`<div class="bg-white rounded-3xl card p-5 space-y-2 text-sm"><p><b>
 ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicilio","text"],["localidad","Localidad","text"],["fechaNac","Fecha de nacimiento","date"],["contactoEmergencia","Contacto de emergencia","tel"]].map(c=>`<label class="block"><span class="text-xs font-bold text-gray-500 ml-2">${c[1].toUpperCase()}</span><input id="dp_${c[0]}" type="${c[2]}" value="${personales[c[0]]?(c[2]=='date'?String(personales[c[0]]).slice(0,10):personales[c[0]]):""}" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white mt-1"></label>`).join("")}
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
-else h=`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">Próximamente</div>`;
+else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else h=`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">Próximamente</div>`;
 contenidoSector.innerHTML=h;mostrar("vistaSector");}
 
 const LINK_INSCRIBIRSE="https://script.google.com/macros/s/AKfycbyUJEO-9scOdtQ3_kkXXrNEdyuRZ5WXFUkdOWTXaSLZ1UDgPOlFx2bjdsWkKTUVdKp_/exec";
@@ -90,4 +90,21 @@ async function instalarApp(){
   else if(esIOS){document.getElementById("msgInstalar").textContent="En iPhone: tocá Compartir ⬆️ y después Agregar a inicio";}
 }
 window.addEventListener("appinstalled",()=>document.getElementById("btnInstalar").classList.add("hidden"));
+</script><script>
+async function cargarRecibos(){
+  try{
+    const r=await api({accion:"getMisRecibos",dni:dniActual});
+    if(!r.ok||!r.recibos.length){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No tenés recibos todavía</div>`;return;}
+    contenidoSector.innerHTML=r.recibos.map(x=>`
+      <div class="bg-white rounded-3xl card p-5 mb-4">
+        <div class="flex items-center justify-between gap-3">
+          <p class="font-black">🧾 ${x.recibo}</p>
+          ${x.monto?`<span class="font-black text-green-600">$${Number(x.monto).toLocaleString("es-AR")}</span>`:""}
+        </div>
+        <p class="text-sm text-gray-500 mt-1">${x.materias.join(" · ")}</p>
+        ${x.fecha?`<p class="text-xs text-gray-400 font-bold mt-1">Pagado el ${x.fecha}</p>`:""}
+        ${x.url?`<a href="${x.url}" class="block text-center mt-4 p-3 rounded-2xl bg-[#8B1220] text-white font-bold">⬇️ Descargar PDF</a>`:`<p class="text-center text-xs text-gray-400 mt-3">PDF en preparación</p>`}
+      </div>`).join("");
+  }catch(e){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}
+}
 </script></body></html>
