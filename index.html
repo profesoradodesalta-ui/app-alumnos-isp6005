@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>APP ALUMNOS · ISP 6005</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7A0E1A"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="logo.jpg"><script src="https://cdn.tailwindcss.com">document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(!document.getElementById("vistaLogin").classList.contains("hidden"))login();else if(!document.getElementById("vistaCrear").classList.contains("hidden"))crear();});
-</script><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6}.card{box-shadow:0 4px 20px rgba(0,0,0,.06)}input{outline:none}input:focus{border-color:#8B1220!important;box-shadow:0 0 0 3px rgba(139,18,32,.15)}</style></head>
+</script><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6}.card{box-shadow:0 4px 20px rgba(0,0,0,.06)}input{outline:none}input:focus{border-color:#8B1220!important;box-shadow:0 0 0 3px rgba(139,18,32,.15)}@keyframes isi{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-14px) rotate(4deg)}50%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(-8px) rotate(3deg)}}
+.isi{animation:isi 1.6s ease-in-out infinite}</style></head>
 <body><main class="max-w-[430px] mx-auto min-h-screen bg-[#F8F7F5] relative pb-24">
 <!-- LOGIN -->
 <section id="vistaLogin" class="px-6 pt-10 relative">
@@ -52,7 +53,7 @@ ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicil
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===4){h=`<div class="bg-white rounded-3xl card p-6 text-center">
-<img src="personaje.png" class="w-32 h-32 object-contain mx-auto animate-bounce">
+<img src="personaje.png" class="w-32 h-32 object-contain mx-auto isi">
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
 <p class="text-sm text-gray-500 mt-1">Te ayudo a moverte por la app. ¿Qué necesitás?</p>
 <div class="space-y-3 mt-5 text-left">
@@ -71,7 +72,7 @@ else{const esBaja=t==="baja";tituloSector.textContent=esBaja?"BAJA DE EXAMEN":"I
 contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden relative" style="height:78vh">
   <div id="cargandoFrame" class="absolute inset-0 bg-[#F8F7F5] flex flex-col items-center justify-center gap-4 z-10">
     <div class="bg-white rounded-3xl card px-5 py-3 font-black text-[#7A0E1A] animate-bounce">¡Ya casi! Cargando...</div>
-<img src="personaje.png" class="w-36 h-36 object-contain animate-bounce">
+<img src="personaje.png" class="w-36 h-36 object-contain isi">
     <div class="w-10 h-10 rounded-full border-4 border-gray-200 border-t-[#8B1220] animate-spin"></div>
     <p class="font-black text-[#7A0E1A]">Cargando...</p>
   </div>
