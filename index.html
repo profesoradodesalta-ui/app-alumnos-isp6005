@@ -61,7 +61,8 @@ else if(t==="fechas"){tituloSector.textContent="FECHAS DE EXAMENES";contenidoSec
 else{const esBaja=t==="baja";tituloSector.textContent=esBaja?"BAJA DE EXAMEN":"INSCRIBIRSE";const url=(esBaja?LINK_BAJA:LINK_INSCRIBIRSE)+"?dni="+dniActual;
 contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden relative" style="height:78vh">
   <div id="cargandoFrame" class="absolute inset-0 bg-[#F8F7F5] flex flex-col items-center justify-center gap-4 z-10">
-    <img src="logo.jpg" class="w-24 h-24 object-contain rounded-full bg-white p-1 animate-pulse">
+    <div class="bg-white rounded-3xl card px-5 py-3 font-black text-[#7A0E1A] animate-bounce">¡Ya casi! Cargando...</div>
+<img src="personaje.png" class="w-36 h-36 object-contain animate-bounce">
     <div class="w-10 h-10 rounded-full border-4 border-gray-200 border-t-[#8B1220] animate-spin"></div>
     <p class="font-black text-[#7A0E1A]">Cargando...</p>
   </div>
