@@ -273,6 +273,10 @@ function abrirPlan(){
   if(!url){ alert("El plan de estudio de tu carrera todavía no está cargado."); return; }
   abrirWeb("PLAN DE ESTUDIO", url);
 }
+function descargarPrograma(url){
+  const m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^\/]+)/);
+  const destino = m ? "https://drive.google.com/uc?export=download&id=" + m[1] : url;
+  window.open(destino, "_blank");  
 let cacheMiCarrera = null;
 async function abrirMiCarrera(tipo){
   tituloSector.textContent = tipo === "correl" ? "CORRELATIVIDADES" : "PROGRAMAS";
@@ -294,7 +298,7 @@ async function abrirMiCarrera(tipo){
         <div class="bg-white rounded-2xl card p-4 flex items-center gap-3">
           <p class="font-bold text-sm flex-1"><span class="text-[#8B1220]">${mat.codigo}</span> · ${mat.materia}</p>
           ${mat.programa
-            ? `<button onclick="abrirWeb('PROGRAMA','${mat.programa}')" class="bg-[#8B1220] text-white text-xs font-bold px-3 py-2 rounded-xl">Descarga</button>`
+            ? `<button onclick="descargarPrograma('${mat.programa}')" class="bg-[#8B1220] text-white text-xs font-bold px-3 py-2 rounded-xl">Descarga</button>`
             : `<span class="text-xs text-gray-400 font-bold">Próximamente</span>`}
         </div>`).join("")}
       </div>`).join("");
