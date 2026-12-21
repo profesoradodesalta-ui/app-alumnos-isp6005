@@ -44,7 +44,7 @@ function mostrar(id){["vistaLogin","vistaCrear","vistaInicio","vistaSector"].for
 async function crear(){const m=document.getElementById("msgCrear");if(passC.value!==passC2.value){m.textContent="Las contraseñas no coinciden";return;}btnCrear.textContent="Creando...";try{const r=await api({accion:"crearPassword",dni:dniC.value.trim(),email:emailC.value.trim(),password:passC.value});m.textContent=r.ok?"✅ Contraseña creada. Ahora ingresá.":r.error;if(r.ok)setTimeout(()=>{dni.value=dniC.value;mostrar("vistaLogin")},1200);}catch(e){m.textContent="Error de conexión";}btnCrear.textContent="Crear mi contraseña";}
 fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"ping"})}).catch(()=>{});
 async function login(){const m=document.getElementById("msgLogin");btnLogin.textContent="Ingresando...";try{const r=await api({accion:"loginCompleto",dni:dni.value.trim(),password:pass.value});if(!r.ok){m.textContent=r.error;}else{dniActual=dni.value.trim();alumno=r.alumno;carrerasAlumno=r.carreras||[r.alumno];personales=r.personales||{};saludo.textContent="Hola, "+alumno.nombre;if(carrerasAlumno.length>1)mostrarSelectorCarreras();else entrarApp();api({accion:"getMisInscripciones",dni:dniActual}).then(x=>{if(x.ok)cacheInsc=x;});}}catch(e){m.textContent="Error de conexión";}btnLogin.textContent="Ingresar";}
-function salir(){alumno=null;pass.value="";mostrar("vistaLogin");}
+function salir(){ alumno=null; cacheInsc=null; cacheMiCarrera=null; pass.value=""; mostrar("vistaLogin"); }
 const MENU=[["📋","FICHA DE DATOS"],["📝","EXAMENES"],["🧾","MIS RECIBOS"],["🎓","MI CARRERA"],["🕒","HORARIOS"],["📑","TRÁMITES"],["💬","AYUDA"],["💻","CAMPUS VIRTUAL"]];function volver(){if(enExamenes){enExamenes=false;abrir(1);}else mostrar("vistaInicio");}
 function armarBotones(){botones.innerHTML=MENU.map((b,i)=>`<button onclick="abrir(${i})" class="bg-white rounded-3xl card p-5 min-h-[120px] flex flex-col items-center justify-center gap-2 active:scale-95 transition"><span class="text-4xl">${b[0]}</span><span class="font-black text-[13px] text-center">${b[1]}</span></button>`).join("");}
 function abrir(i){if(i===7){window.open("https://isp-sal.infd.edu.ar/aula/acceso.cgi?wAccion=logoff&id_curso=0","_blank");return;}tituloSector.textContent=MENU[i][1];let h="";
@@ -232,7 +232,7 @@ function mostrarSelectorCarreras(){
     </button>`).join("");
   mostrar("vistaInicio");
 }
-function elegirCarrera(i){ alumno = carrerasAlumno[i]; entrarApp(); }
+function elegirCarrera(i){ alumno = carrerasAlumno[i]; cacheMiCarrera = null; entrarApp(); }
   const PLAN_LINKS = {
   "FISICA": "https://isp-sal.infd.edu.ar/sitio/wp-content/uploads/2026/04/R2290-14.pdf",
   "QUIMICA": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-511-14_Prof._de_QUIMICA.pdf",
@@ -276,7 +276,8 @@ function abrirPlan(){
 function descargarPrograma(url){
   const m = url.match(/[?&]id=([^&]+)/) || url.match(/\/d\/([^\/]+)/);
   const destino = m ? "https://drive.google.com/uc?export=download&id=" + m[1] : url;
-  window.open(destino, "_blank");  
+  window.open(destino, "_blank");
+}
 let cacheMiCarrera = null;
 async function abrirMiCarrera(tipo){
   tituloSector.textContent = tipo === "correl" ? "CORRELATIVIDADES" : "PROGRAMAS";
