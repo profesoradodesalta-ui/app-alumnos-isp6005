@@ -52,7 +52,8 @@ if(i===0){h=`<div class="bg-white rounded-3xl card p-5 space-y-2 text-sm"><p><b>
 ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicilio","text"],["localidad","Localidad","text"],["fechaNac","Fecha de nacimiento","date"],["contactoEmergencia","Contacto de emergencia","tel"]].map(c=>`<label class="block"><span class="text-xs font-bold text-gray-500 ml-2">${c[1].toUpperCase()}</span><input id="dp_${c[0]}" type="${c[2]}" value="${personales[c[0]]?(c[2]=='date'?String(personales[c[0]]).slice(0,10):personales[c[0]]):""}" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white mt-1"></label>`).join("")}
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
-else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===7){h=`<div class="bg-white rounded-3xl card p-6 text-center">
+else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
+else if(i===7){h=`<div class="bg-white rounded-3xl card p-6 text-center">
 <img src="isi.gif" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
 <p class="text-sm text-gray-500 mt-1">Te ayudo a moverte por la app. ¿Qué necesitás?</p>
@@ -88,6 +89,30 @@ if(bajas.length)h+=`<h3 class="font-black text-sm text-gray-400 mb-2">BAJAS (${b
 contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center"><img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no te inscribiste</p><p class="text-sm text-gray-500">Cuando te inscribas a una mesa, aparece acá.</p></div>`;}
 async function cargarInscripciones(){if(cacheInsc)pintarInscripciones(cacheInsc);try{const r=await api({accion:"getMisInscripciones",dni:dniActual});if(r.ok){cacheInsc=r;if(tituloSector.textContent==="MIS INSCRIPCIONES")pintarInscripciones(r);}}catch(e){if(!cacheInsc)contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}}
 const FECHAS_LINKS={"TURISMO":{ordinarias:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSRPRlJzId4jP5cTbyQhDKFlKPI5F0n-s_3kPf9YghmvOAeMMcJl8uttcPcnM5Lqg/pubhtml?single=true&gid=559471849",extraordinarias:"https://docs.google.com/spreadsheets/d/e/2PACX-1vSRPRlJzId4jP5cTbyQhDKFlKPI5F0n-s_3kPf9YghmvOAeMMcJl8uttcPcnM5Lqg/pubhtml?single=true&gid=2022014211"}};
+const HORARIOS_LINKS={
+"FISICA":"https://docs.google.com/spreadsheets/d/e/2PACX-1vQKneUIlJ_1KuiOatIRofX62e5d0OU7VzLRfi7WFp9zU4zCLHgPHdBMFivLgRxceA/pubhtml?gid=1156324485&single=true",
+"QUIMICA":"https://docs.google.com/spreadsheets/d/e/2PACX-1vQycyBh5SP3ly7fCL5N_HLDsHml4yp3IbVbpezTT1c-y5-RQp-8mSM3H_SBxxsphg/pubhtml?gid=1426745918&single=true",
+"GESTION DE PROYECTOS":"https://docs.google.com/spreadsheets/d/e/2PACX-1vTvMFG8Mxa1h_EJRnAGGzA02wPtnnj1Rb5I5PnrmU_Z0yRDQ8-R3H7Ol_JgaRG0lg/pubhtml?gid=1937334805&single=true",
+"GESTION DE EMPRENDIMIENTOS":"https://docs.google.com/spreadsheets/d/e/2PACX-1vTYmtkTf9ZpSJx_ezxaSbyNx73WxbhJifJ-8h7aVYMjVx3XtOsA-gEagCWO0yPMEA/pubhtml?gid=1937334805&single=true",
+"MATEMATICA TARDE":"https://docs.google.com/spreadsheets/d/e/2PACX-1vRiUT8rMiD7-nQa1DB2H9jZIvqHp7dJdb1zE7TnLd9KKVzE6Yf3UlhJylgI8CglYQ/pubhtml?gid=1426745918&single=true",
+"MATEMATICA NOCHE":"https://docs.google.com/spreadsheets/d/e/2PACX-1vR3TzQ6NJue_c7IQ8hRuMpr0rD9cqaXY4wGruNsZ4LUQccRVs2pCPsKO0Md5jigRQ/pubhtml?gid=1426745918&single=true",
+"GEOGRAFIA":"https://docs.google.com/spreadsheets/d/e/2PACX-1vSoaNV1QH49BjnEp46zBvJfBsW4O8uSDh38p5hSmTBMIsiEYTGTE9H35OrR_Vjq3A/pubhtml?gid=1532527815&single=true",
+"HISTORIA":"https://docs.google.com/spreadsheets/d/e/2PACX-1vRE8Dh96Qft1y5N6SH1zIqzBa6oYscdcorAw_KhWIpShCRslt4RWlcXb_mT_4xyzw/pubhtml?gid=2037345680&single=true",
+"BIOLOGIA":"https://docs.google.com/spreadsheets/d/e/2PACX-1vSYaLDFqMQX2o4dSb-TOvSLRFawCJaJwYOtDwwLghplE8-MgjZdrJyhS93TovQGVg/pubhtml?gid=898658103&single=true",
+"TURISMO":"https://docs.google.com/spreadsheets/d/e/2PACX-1vQL-aHpQdG9dsKjbVx6ER-kE_ADqzVe_5zO3hfsOzpKiCMaY9WM_TuuLfB7R7OL-A/pubhtml?gid=1628039903&single=true",
+"COMERCIALIZACION":"https://docs.google.com/spreadsheets/d/e/2PACX-1vQFxqwbpuSRzIawsyQUs2SPMLsea3JANHchB3C7_AbKxNRhRIjOgzO1bga1zv4qYw/pubhtml?gid=1056337712&single=true"
+};
+function cargarHorarios(){
+const c=document.getElementById("horarioContenido");if(!c)return;
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+const carr=norm(alumno.carrera),turno=norm(alumno.turno);
+let clave="";
+if(carr.includes("MATEMATICA"))clave=(turno.includes("NOCHE")||turno==="TN")?"MATEMATICA NOCHE":"MATEMATICA TARDE";
+else clave=Object.keys(HORARIOS_LINKS).find(k=>!k.startsWith("MATEMATICA")&&carr.includes(k))||"";
+if(!clave){c.innerHTML=`<a href="https://isp-sal.infd.edu.ar/sitio/horarios-de-cursados/" target="_blank" class="block text-center p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Ver horarios en la web</a>`;return;}
+const url=HORARIOS_LINKS[clave];
+c.innerHTML=`<iframe src="${url}" class="w-full rounded-2xl border-2 border-gray-100 bg-white" style="height:68vh" loading="lazy"></iframe><a href="${url}" target="_blank" class="block text-center mt-3 p-3 rounded-2xl bg-[#1B7FA6] text-white font-bold">Abrir en pantalla completa</a>`;
+}
 let fechasActual=null;
 function verFecha(tipo){const f=document.getElementById("frameFechas");if(f&&fechasActual)f.src=fechasActual[tipo];document.getElementById("btnOrd").className="flex-1 p-4 rounded-2xl font-black "+(tipo==="ordinarias"?"bg-[#1B7FA6] text-white":"border-2 border-[#1B7FA6] text-[#1B7FA6]");document.getElementById("btnExt").className="flex-1 p-4 rounded-2xl font-black "+(tipo==="extraordinarias"?"bg-[#8B1220] text-white":"border-2 border-[#8B1220] text-[#8B1220]");}
 function cargarFechas(){const c=document.getElementById("fechasBtns");const carr=String(alumno.carrera||"").toUpperCase();const clave=Object.keys(FECHAS_LINKS).find(k=>carr.includes(k));
