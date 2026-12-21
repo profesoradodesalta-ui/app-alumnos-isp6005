@@ -82,10 +82,12 @@ contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden
 </div>`;mostrar("vistaSector");}}
 function abrirWeb(titulo,url){tituloSector.textContent=titulo;contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden"><iframe src="${url}" class="w-full bg-white" style="height:72vh;border:0" loading="lazy"></iframe></div><a href="${url}" target="_blank" class="block text-center mt-3 p-3 rounded-2xl bg-[#1B7FA6] text-white font-bold">Abrir en pantalla completa</a>`;mostrar("vistaSector");}
 const COSTO_CONSTANCIA = 1000;
+const COSTO_ANALITICO = "a confirmar";
 let anioCursaSel = "", cantidadSel = 0;
 function abrirTramite(titulo,url){
   if(url==="mis-solicitudes") abrirMisSolicitudes();
-  else if(titulo.includes("CONSTANCIA") && alumno.carrera.toUpperCase().includes("TURISMO")) abrirConstancia();
+  else if(titulo.includes("CONSTANCIA")) abrirConstancia();
+  else if(titulo.includes("ANALÍTICO")) abrirAnalitico();
   else abrirWeb(titulo,url);
 }
 function abrirMisSolicitudes(){
@@ -110,9 +112,9 @@ async function cargarMisSolicitudes(){
           <p class="font-black">📄 ${s.tramite}</p>
           <span class="text- font-black px-3 py-1 rounded-full whitespace-nowrap ${s.monto ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}">${s.monto ? "PAGADA" : "PENDIENTE DE RETIRO"}</span>
         </div>
-        <p class="text-sm text-gray-500 mt-1">${s.cantidad} constancia${s.cantidad>1?"s":""} · ${s.anioCursa} año</p>
+        <p class="text-sm text-gray-500 mt-1">${s.detalle}</p>
         <p class="text-xs text-gray-400 font-bold mt-1">Solicitada el ${s.fecha}</p>
-        ${s.monto ? "" : `<p class="text-sm font-black text-amber-600 mt-2">Aporte al retirar: $ ${(COSTO_CONSTANCIA*s.cantidad).toLocaleString("es-AR")}</p>`}
+        ${s.monto ? "" : `<p class="text-sm font-black text-amber-600 mt-2">Aporte al retirar: $ ${s.tramite.includes("CONSTANCIA") ? (COSTO_CONSTANCIA*s.cantidad).toLocaleString("es-AR") : COSTO_ANALITICO}</p>`}
       </div>`).join("");
   }catch(e){
     contenidoSector.innerHTML = `<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;
@@ -165,6 +167,40 @@ ${cantidadSel>1?`<p class="text-xs text-amber-600 font-bold">$ ${COSTO_CONSTANCI
       <p class="text-sm text-gray-500 mt-4">Retiro: Mañana mar. y jue. 10 a 12 · Tarde mar. y vie. 15 a 17 · Noche mié. y vie. 20 a 22</p>
     </div>`;
   }catch(e){ m.textContent = "❌ Error de conexión"; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; }
+}
+function abrirAnalitico(){
+  tituloSector.textContent = "ANALÍTICO / ESTADO CURRICULAR";
+  contenidoSector.innerHTML = `
+  <div class="bg-white rounded-3xl card p-5 text-sm space-y-1">
+    <p><b>${alumno.apellido}, ${alumno.nombre}</b></p>
+    <p>DNI: ${alumno.dni}</p><p>${alumno.carrera} · Turno ${alumno.turno}</p>
+  </div>
+  <p class="font-black text-sm mt-5 mb-2">¿DÓNDE LO PRESENTÁS?</p>
+  <input id="dondeAnalitico" placeholder="Ej: trabajo, otra institución, Otro" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white">
+  <button id="btnAnalitico" onclick="enviarAnalitico()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-black text-lg mt-6">SOLICITAR ANALÍTICO</button>
+  <p id="msgAnalitico" class="text-center text-sm mt-3"></p>`;
+  mostrar("vistaSector");
+}
+async function enviarAnalitico(){
+  const b = document.getElementById("btnAnalitico");
+  const m = document.getElementById("msgAnalitico");
+  b.textContent = "Enviando..."; b.disabled = true;
+  try{
+    const r = await api({accion:"solicitarAnalitico", dni:dniActual,
+      carrera:alumno.carrera, donde:document.getElementById("dondeAnalitico").value});
+    if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; return; }
+    contenidoSector.innerHTML = `
+    <div class="bg-white rounded-3xl card p-6 text-center">
+      <img src="isi.gif" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
+      <p class="text-sm text-gray-500 mt-2">Analítico / Estado Curricular</p>
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
+        <p class="text-xs font-bold text-amber-600">APORTE VOLUNTARIO AL RETIRAR</p>
+        <p class="font-black text-xl">$ ${COSTO_ANALITICO}</p>
+      </div>
+      <p class="text-sm text-gray-500 mt-4">Esperá el correo de tu preceptor avisando que está listo antes de venir a retirarlo.</p>
+    </div>`;
+  }catch(e){ m.textContent = "❌ Error de conexión"; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; }
 }
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
