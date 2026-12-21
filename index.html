@@ -52,7 +52,7 @@ if(i===0){h=`<div class="bg-white rounded-3xl card p-5 space-y-2 text-sm"><p><b>
 ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicilio","text"],["localidad","Localidad","text"],["fechaNac","Fecha de nacimiento","date"],["contactoEmergencia","Contacto de emergencia","tel"]].map(c=>`<label class="block"><span class="text-xs font-bold text-gray-500 ml-2">${c[1].toUpperCase()}</span><input id="dp_${c[0]}" type="${c[2]}" value="${personales[c[0]]?(c[2]=='date'?String(personales[c[0]]).slice(0,10):personales[c[0]]):""}" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white mt-1"></label>`).join("")}
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
-else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
+else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===3){h=`<div class="bg-white rounded-3xl card p-5 mb-4"><p class="font-black">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mt-1">Turno ${alumno.turno} · División ${alumno.division||"-"}</p></div><div class="space-y-4">${[["📚","PLAN DE ESTUDIO"],["📖","PROGRAMAS"]].map(b=>`<button onclick="abrirWeb('${b[1]}','${urlMiCarrera()}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
 else if(i===5){h=`<div class="space-y-4">${[["🗂","MIS SOLICITUDES","mis-solicitudes"],["📄","CONSTANCIA DE ALUMNO REGULAR","https://isp-sal.infd.edu.ar/sitio/constancia-de-alumno-regular/"],["📊","ANALÍTICO / ESTADO CURRICULAR","https://isp-sal.infd.edu.ar/sitio/analitico-estado-curricular/"],["🔁","EQUIVALENCIAS","https://isp-sal.infd.edu.ar/sitio/equivalencias/"],["🎓","TÍTULOS","https://isp-sal.infd.edu.ar/sitio/titulos/"]].map(b=>`<button onclick="abrirTramite('${b[1]}','${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===6){h=`<div class="bg-white rounded-3xl card p-6 text-center">
 <img src="isi.gif" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
@@ -229,6 +229,27 @@ function mostrarSelectorCarreras(){
   mostrar("vistaInicio");
 }
 function elegirCarrera(i){ alumno = carrerasAlumno[i]; entrarApp(); }
+  const CARRERA_LINKS = {
+  "FISICA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-fisica/",
+  "QUIMICA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-quimica/",
+  "GESTION DE PROYECTOS": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-administracion-con-orientacion-en-gestion-de-proyectos/",
+  "EMPRENDIMIENTOS": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-gestion-de-emprendimiento/",
+  "MATEMATICA TARDE": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-matematica-turno-tarde/",
+  "MATEMATICA NOCHE": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-matematica-turno-noche/",
+  "GEOGRAFIA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-de-geografia/",
+  "HISTORIA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-de-historia/",
+  "BIOLOGIA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-de-biologia/",
+  "TURISMO": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-turismo/",
+  "COMERCIALIZACION": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-administracion-con-orientacion-en-comercializacion/"
+};
+function urlMiCarrera(){
+  const norm = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+  const carr = norm(alumno.carrera), turno = norm(alumno.turno);
+  if(carr.includes("MATEMATICA"))
+    return CARRERA_LINKS[(turno.includes("NOCHE")||turno==="TN") ? "MATEMATICA NOCHE" : "MATEMATICA TARDE"];
+  const clave = Object.keys(CARRERA_LINKS).find(k => !k.startsWith("MATEMATICA") && carr.includes(k));
+  return clave ? CARRERA_LINKS[clave] : "https://isp-sal.infd.edu.ar/sitio/carreras/";
+}
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
 const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><div><p class="font-bold">${x.materia}</p><p class="text-xs text-gray-400 font-bold mt-1">${String(x.llamado).includes("1")?"1° Llamado":String(x.llamado).includes("2")?"2° Llamado":""}${x.periodo?" · "+x.periodo:""}</p></div><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
