@@ -53,7 +53,7 @@ ${[["celular","Celular","tel"],["correo","Correo","email"],["domicilio","Domicil
 <button onclick="guardarDatos()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold">Guardar mis datos</button><p id="msgDatos" class="text-center text-sm"></p></div>`;}
 else if(i===1){h=`<div class="space-y-4">${[["📅","FECHAS DE EXAMENES","fechas"],["📝","MIS INSCRIPCIONES","mis"],["✏️","INSCRIBIRSE","inscribirse"],["❌","BAJA DE EXAMEN","baja"]].map(b=>`<button onclick="abrirExamen('${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...</div>`;setTimeout(cargarRecibos,50);}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
-else if(i===5){h=`<div class="space-y-4">${[["📄","CONSTANCIA DE ALUMNO REGULAR","https://isp-sal.infd.edu.ar/sitio/constancia-de-alumno-regular/"],["📊","ANALÍTICO / ESTADO CURRICULAR","https://isp-sal.infd.edu.ar/sitio/analitico-estado-curricular/"],["🔁","EQUIVALENCIAS","https://isp-sal.infd.edu.ar/sitio/equivalencias/"],["🎓","TÍTULOS","https://isp-sal.infd.edu.ar/sitio/titulos/"]].map(b=>`<button onclick="abrirWeb('${b[1]}','${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
+else if(i===5){h=`<div class="space-y-4">${[["📄","CONSTANCIA DE ALUMNO REGULAR","https://isp-sal.infd.edu.ar/sitio/constancia-de-alumno-regular/"],["📊","ANALÍTICO / ESTADO CURRICULAR","https://isp-sal.infd.edu.ar/sitio/analitico-estado-curricular/"],["🔁","EQUIVALENCIAS","https://isp-sal.infd.edu.ar/sitio/equivalencias/"],["🎓","TÍTULOS","https://isp-sal.infd.edu.ar/sitio/titulos/"]].map(b=>`<button onclick="abrirTramite('${b[1]}','${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===6){h=`<div class="bg-white rounded-3xl card p-6 text-center">
 <img src="isi.gif" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
@@ -81,6 +81,59 @@ contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden
   <iframe src="${url}" onload="document.getElementById('cargandoFrame').style.display='none'" class="w-full h-full bg-white" style="border:0"></iframe>
 </div>`;mostrar("vistaSector");}}
 function abrirWeb(titulo,url){tituloSector.textContent=titulo;contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden"><iframe src="${url}" class="w-full bg-white" style="height:72vh;border:0" loading="lazy"></iframe></div><a href="${url}" target="_blank" class="block text-center mt-3 p-3 rounded-2xl bg-[#1B7FA6] text-white font-bold">Abrir en pantalla completa</a>`;mostrar("vistaSector");}
+const COSTO_CONSTANCIA = "a confirmar";
+let anioCursaSel = "", cantidadSel = 0;
+function abrirTramite(titulo,url){
+  if(titulo.includes("CONSTANCIA") && alumno.carrera.toUpperCase().includes("TURISMO")) abrirConstancia();
+  else abrirWeb(titulo,url);
+}
+function abrirConstancia(){
+  anioCursaSel = ""; cantidadSel = 0;
+  tituloSector.textContent = "CONSTANCIA DE ALUMNO REGULAR";
+  contenidoSector.innerHTML = `
+  <div class="bg-white rounded-3xl card p-5 text-sm space-y-1">
+    <p><b>${alumno.apellido}, ${alumno.nombre}</b></p>
+    <p>DNI: ${alumno.dni}</p><p>${alumno.carrera} · Turno ${alumno.turno}</p>
+  </div>
+  <p class="font-black text-sm mt-5 mb-2">¿QUÉ AÑO CURSÁS?</p>
+  <div class="flex gap-3">${["PRIMER","SEGUNDO","TERCER"].map(a=>`<button id="anio_${a}" onclick="elegirAnio('${a}')" class="flex-1 p-4 rounded-2xl border-2 border-gray-200 bg-white font-black">${a}</button>`).join("")}</div>
+  <p class="font-black text-sm mt-5 mb-2">¿CUÁNTAS NECESITÁS?</p>
+  <div class="flex gap-3">${[1,2,3].map(n=>`<button id="cant_${n}" onclick="elegirCantidad(${n})" class="flex-1 p-4 rounded-2xl border-2 border-gray-200 bg-white font-black text-lg">${n}</button>`).join("")}</div>
+  <button id="btnConstancia" onclick="enviarConstancia()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-black text-lg mt-6">SOLICITAR CONSTANCIA</button>
+  <p id="msgConstancia" class="text-center text-sm mt-3"></p>`;
+  mostrar("vistaSector");
+}
+function elegirAnio(a){ anioCursaSel = a;
+  ["PRIMER","SEGUNDO","TERCER"].forEach(x=>document.getElementById("anio_"+x).className =
+    "flex-1 p-4 rounded-2xl font-black " + (x===a ? "bg-[#1B7FA6] text-white" : "border-2 border-gray-200 bg-white"));
+}
+function elegirCantidad(n){ cantidadSel = n;
+  [1,2,3].forEach(x=>document.getElementById("cant_"+x).className =
+    "flex-1 p-4 rounded-2xl font-black text-lg " + (x===n ? "bg-[#1B7FA6] text-white" : "border-2 border-gray-200 bg-white"));
+}
+async function enviarConstancia(){
+  const m = document.getElementById("msgConstancia");
+  if(!anioCursaSel){ m.textContent = "Elegí el año que cursás"; return; }
+  if(!cantidadSel){ m.textContent = "Elegí la cantidad"; return; }
+  const b = document.getElementById("btnConstancia");
+  b.textContent = "Enviando..."; b.disabled = true;
+  try{
+    const r = await api({accion:"solicitarConstancia", dni:dniActual,
+      carrera:alumno.carrera, anioCursa:anioCursaSel, cantidad:cantidadSel});
+    if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; return; }
+    contenidoSector.innerHTML = `
+    <div class="bg-white rounded-3xl card p-6 text-center">
+      <img src="isi.gif" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
+      <p class="text-sm text-gray-500 mt-2">${cantidadSel} constancia${cantidadSel>1?"s":""} de alumno regular</p>
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
+        <p class="text-xs font-bold text-amber-600">APORTE VOLUNTARIO AL RETIRAR</p>
+        <p class="font-black text-xl">$ ${COSTO_CONSTANCIA}</p>
+      </div>
+      <p class="text-sm text-gray-500 mt-4">Retiro: Mañana mar. y jue. 10 a 12 · Tarde mar. y vie. 15 a 17 · Noche mié. y vie. 20 a 22</p>
+    </div>`;
+  }catch(e){ m.textContent = "❌ Error de conexión"; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; }
+}
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
 const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><div><p class="font-bold">${x.materia}</p><p class="text-xs text-gray-400 font-bold mt-1">${String(x.llamado).includes("1")?"1° Llamado":String(x.llamado).includes("2")?"2° Llamado":""}${x.periodo?" · "+x.periodo:""}</p></div><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
