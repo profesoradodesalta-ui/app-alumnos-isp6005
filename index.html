@@ -299,7 +299,7 @@ async function abrirMiCarrera(tipo){
         </div>`).join("")}
       </div>`).join("");
   }catch(e){
-    contenidoSector.innerHTML = `<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No se pudo cargar. Probá de nuevo en un rato.</div>`;
+    contenidoSector.innerHTML = `<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No se pudo cargar.<br><span class="text-xs text-red-500">${e.message}</span></div>`;
   }
 }
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
