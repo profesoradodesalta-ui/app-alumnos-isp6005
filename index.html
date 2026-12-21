@@ -82,7 +82,7 @@ contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden
 </div>`;mostrar("vistaSector");}}
 function abrirWeb(titulo,url){tituloSector.textContent=titulo;contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden"><iframe src="${url}" class="w-full bg-white" style="height:72vh;border:0" loading="lazy"></iframe></div><a href="${url}" target="_blank" class="block text-center mt-3 p-3 rounded-2xl bg-[#1B7FA6] text-white font-bold">Abrir en pantalla completa</a>`;mostrar("vistaSector");}
 const COSTO_CONSTANCIA = 1000;
-const COSTO_ANALITICO = "a confirmar";
+const COSTO_ANALITICO = 3000;
 let anioCursaSel = "", cantidadSel = 0;
 function abrirTramite(titulo,url){
   if(url==="mis-solicitudes") abrirMisSolicitudes();
@@ -168,26 +168,35 @@ ${cantidadSel>1?`<p class="text-xs text-amber-600 font-bold">$ ${COSTO_CONSTANCI
     </div>`;
   }catch(e){ m.textContent = "❌ Error de conexión"; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; }
 }
+let dondeSel = "";
 function abrirAnalitico(){
+  dondeSel = "";
   tituloSector.textContent = "ANALÍTICO / ESTADO CURRICULAR";
   contenidoSector.innerHTML = `
   <div class="bg-white rounded-3xl card p-5 text-sm space-y-1">
     <p><b>${alumno.apellido}, ${alumno.nombre}</b></p>
     <p>DNI: ${alumno.dni}</p><p>${alumno.carrera} · Turno ${alumno.turno}</p>
   </div>
-  <p class="font-black text-sm mt-5 mb-2">¿DÓNDE LO PRESENTÁS?</p>
-  <input id="dondeAnalitico" placeholder="Ej: trabajo, otra institución, Otro" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white">
+    <p class="font-black text-sm mt-5 mb-2">¿DÓNDE LO PRESENTÁS?</p>
+  <div class="space-y-3">${["Junta calificadora","Beca provincial","Otros"].map((o,i)=>`<button id="donde_${i}" onclick="elegirDonde(${i},'${o}')" class="w-full p-4 rounded-2xl border-2 border-gray-200 bg-white font-black text-left">${o}</button>`).join("")}</div>
   <button id="btnAnalitico" onclick="enviarAnalitico()" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-black text-lg mt-6">SOLICITAR ANALÍTICO</button>
   <p id="msgAnalitico" class="text-center text-sm mt-3"></p>`;
   mostrar("vistaSector");
 }
+function elegirDonde(i,valor){
+  dondeSel = valor;
+  [0,1,2].forEach(x=>document.getElementById("donde_"+x).className =
+    "w-full p-4 rounded-2xl font-black text-left " +
+    (x===i ? "bg-[#1B7FA6] text-white" : "border-2 border-gray-200 bg-white"));
+}
 async function enviarAnalitico(){
   const b = document.getElementById("btnAnalitico");
   const m = document.getElementById("msgAnalitico");
+  if(!dondeSel){ m.textContent = "Elegí dónde lo presentás"; return; }
   b.textContent = "Enviando..."; b.disabled = true;
   try{
     const r = await api({accion:"solicitarAnalitico", dni:dniActual,
-      carrera:alumno.carrera, donde:document.getElementById("dondeAnalitico").value});
+      carrera:alumno.carrera, donde:dondeSel});
     if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; return; }
     contenidoSector.innerHTML = `
     <div class="bg-white rounded-3xl card p-6 text-center">
