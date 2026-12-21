@@ -229,6 +229,19 @@ function mostrarSelectorCarreras(){
   mostrar("vistaInicio");
 }
 function elegirCarrera(i){ alumno = carrerasAlumno[i]; entrarApp(); }
+  const PLAN_LINKS = {
+  "FISICA": "https://isp-sal.infd.edu.ar/sitio/wp-content/uploads/2026/04/R2290-14.pdf",
+  "QUIMICA": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-511-14_Prof._de_QUIMICA.pdf",
+  "GESTION DE PROYECTOS": "",
+  "EMPRENDIMIENTOS": "https://dges-sal.infd.edu.ar/aula/archivos/repositorio//1500/1658/Res._051-23_SPEyDPD_TS_en_Emprendimiento.pdf",
+  "MATEMATICA TARDE": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-3125-14.Matematica_pdf.pdf",
+  "MATEMATICA NOCHE": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-3125-14.Matematica_pdf.pdf",
+  "GEOGRAFIA": "https://www.edusalta.gov.ar/index.php/docentes/normativa-educativa/disenos-curriculares/disenos-curriculares-educacion-superior/2854-diseno-curricular-profesorado-de-educacion-secundaria-en-geografia/file",
+  "HISTORIA": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-798-14_Prof._HISTORIA.pdf",
+  "BIOLOGIA": "https://dges-sal.infd.edu.ar/sitio/profesorados/upload/Res-510-14_Prof._de_BIOLOGIA.pdf",
+  "TURISMO": "https://isp-sal.infd.edu.ar/sitio/wp-content/uploads/2025/06/RESOLUCION-SPE-Y-DPD-N%C2%B0-91-24-TECNICATURA-SUPERIOR-EN-TURISMO.pdf",
+  "COMERCIALIZACION": "https://dges-sal.infd.edu.ar/sitio/tecnicaturas/upload/tecsupenadministracionorientacioncomercializacion-2369.pdf"
+};
   const CARRERA_LINKS = {
   "FISICA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-fisica/",
   "QUIMICA": "https://isp-sal.infd.edu.ar/sitio/profesorado-de-educacion-secundaria-en-quimica/",
@@ -242,13 +255,48 @@ function elegirCarrera(i){ alumno = carrerasAlumno[i]; entrarApp(); }
   "TURISMO": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-turismo/",
   "COMERCIALIZACION": "https://isp-sal.infd.edu.ar/sitio/tecnicatura-superior-en-administracion-con-orientacion-en-comercializacion/"
 };
-function urlMiCarrera(){
+function buscarLinkCarrera(mapa){
   const norm = s => String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
   const carr = norm(alumno.carrera), turno = norm(alumno.turno);
   if(carr.includes("MATEMATICA"))
-    return CARRERA_LINKS[(turno.includes("NOCHE")||turno==="TN") ? "MATEMATICA NOCHE" : "MATEMATICA TARDE"];
-  const clave = Object.keys(CARRERA_LINKS).find(k => !k.startsWith("MATEMATICA") && carr.includes(k));
-  return clave ? CARRERA_LINKS[clave] : "https://isp-sal.infd.edu.ar/sitio/carreras/";
+    return mapa[(turno.includes("NOCHE")||turno==="TN") ? "MATEMATICA NOCHE" : "MATEMATICA TARDE"];
+  const clave = Object.keys(mapa).find(k => !k.startsWith("MATEMATICA") && carr.includes(k));
+  return clave ? mapa[clave] : "";
+}
+function urlMiCarrera(){ return buscarLinkCarrera(CARRERA_LINKS) || "https://isp-sal.infd.edu.ar/sitio/carreras/"; }
+function abrirPlan(){
+  const url = buscarLinkCarrera(PLAN_LINKS);
+  if(!url){ alert("El plan de estudio de tu carrera todavía no está cargado."); return; }
+  abrirWeb("PLAN DE ESTUDIO", url);
+}
+let cacheMiCarrera = null;
+async function abrirMiCarrera(tipo){
+  tituloSector.textContent = tipo === "correl" ? "CORRELATIVIDADES" : "PROGRAMAS";
+  contenidoSector.innerHTML = `<div class="text-center py-10"><img src="isi.gif" class="w-24 mx-auto"><p class="text-sm text-gray-500 mt-2">Cargando...</p></div>`;
+  mostrar("vistaSector");
+  try{
+    if(!cacheMiCarrera){
+      const r = await api({accion:"getMiCarrera", url:urlMiCarrera()});
+      if(!r.ok) throw new Error(r.error || "No se pudo cargar");
+      cacheMiCarrera = r.grupos;
+    }
+    contenidoSector.innerHTML = cacheMiCarrera.map(g => `
+      <h3 class="font-black text-[#7A0E1A] mt-5 mb-2">${g.anio}</h3>
+      <div class="space-y-2">${g.materias.map(mat => tipo === "correl" ? `
+        <div class="bg-white rounded-2xl card p-4">
+          <p class="font-bold text-sm"><span class="text-[#8B1220]">${mat.codigo}</span> · ${mat.materia}</p>
+          ${mat.medio.map((v,i)=>`<p class="text-xs text-gray-500 mt-1"><b>${(g.encabezados[i+2]||"").replace(/\s+/g," ")}:</b> ${v||"—"}</p>`).join("")}
+        </div>` : `
+        <div class="bg-white rounded-2xl card p-4 flex items-center gap-3">
+          <p class="font-bold text-sm flex-1"><span class="text-[#8B1220]">${mat.codigo}</span> · ${mat.materia}</p>
+          ${mat.programa
+            ? `<button onclick="abrirWeb('PROGRAMA','${mat.programa}')" class="bg-[#8B1220] text-white text-xs font-bold px-3 py-2 rounded-xl">Descarga</button>`
+            : `<span class="text-xs text-gray-400 font-bold">Próximamente</span>`}
+        </div>`).join("")}
+      </div>`).join("");
+  }catch(e){
+    contenidoSector.innerHTML = `<div class="bg-white rounded-3xl card p-6 text-center text-gray-500">No se pudo cargar. Probá de nuevo en un rato.</div>`;
+  }
 }
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
