@@ -28,7 +28,7 @@
 <p id="msgCrear" class="text-center text-sm"></p></div></section>
 <!-- INICIO -->
 <section id="vistaInicio" class="hidden">
-<header class="bg-[#7A0E1A] text-white px-5 py-4 flex items-center gap-3 rounded-b-3xl"><img src="logo.jpg" class="w-12 h-12 rounded-xl object-contain bg-white p-1"><div class="flex-1"><p id="saludo" class="font-bold leading-tight">Hola</p><p id="carreraTxt" class="text-xs opacity-80"></p></div><button onclick="salir()" class="text-sm bg-white/20 px-3 py-2 rounded-xl">Salir</button></header>
+<header class="bg-[#7A0E1A] text-white px-5 py-4 flex items-center gap-3 rounded-b-3xl"><img src="logo.jpg" class="w-12 h-12 rounded-xl object-contain bg-white p-1"><div class="flex-1"><p id="saludo" class="font-bold leading-tight">Hola</p><p id="carreraTxt" class="text-xs opacity-80"></p></div><button id="btnCarrera" onclick="mostrarSelectorCarreras()" class="hidden text-sm bg-white/20 px-3 py-2 rounded-xl">🎓 Cambiar</button><button onclick="salir()" class="text-sm bg-white/20 px-3 py-2 rounded-xl">Salir</button></header>
 <div class="grid grid-cols-2 gap-4 p-5" id="botones"></div></section>
 <!-- SECTOR -->
 <section id="vistaSector" class="hidden px-5 pt-5"><button onclick="volver()" class="text-2xl">←</button><h2 id="tituloSector" class="text-xl font-black my-3"></h2><div id="contenidoSector"></div></section>
@@ -38,12 +38,12 @@
 </main>
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbzJmYEpVJuCiWSNy2xRuGWBG7p4HwOuI0xrqTWtTRDdqUUXo_u31ujcfBiPgONVx5Ax/exec";
-let alumno=null,personales={},dniActual="",cacheInsc=null,enExamenes=false;
+let alumno=null,personales={},dniActual="",cacheInsc=null,enExamenes=false,carrerasAlumno=[];
 async function api(data){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return await r.json();}
 function mostrar(id){["vistaLogin","vistaCrear","vistaInicio","vistaSector"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));window.scrollTo(0,0);}
 async function crear(){const m=document.getElementById("msgCrear");if(passC.value!==passC2.value){m.textContent="Las contraseñas no coinciden";return;}btnCrear.textContent="Creando...";try{const r=await api({accion:"crearPassword",dni:dniC.value.trim(),email:emailC.value.trim(),password:passC.value});m.textContent=r.ok?"✅ Contraseña creada. Ahora ingresá.":r.error;if(r.ok)setTimeout(()=>{dni.value=dniC.value;mostrar("vistaLogin")},1200);}catch(e){m.textContent="Error de conexión";}btnCrear.textContent="Crear mi contraseña";}
 fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"ping"})}).catch(()=>{});
-async function login(){const m=document.getElementById("msgLogin");btnLogin.textContent="Ingresando...";try{const r=await api({accion:"loginCompleto",dni:dni.value.trim(),password:pass.value});if(!r.ok){m.textContent=r.error;}else{dniActual=dni.value.trim();alumno=r.alumno;personales=r.personales||{};saludo.textContent="Hola, "+alumno.nombre;carreraTxt.textContent=alumno.carrera+" · "+alumno.turno;armarBotones();mostrar("vistaInicio");api({accion:"getMisInscripciones",dni:dniActual}).then(x=>{if(x.ok)cacheInsc=x;});}}catch(e){m.textContent="Error de conexión";}btnLogin.textContent="Ingresar";}
+async function login(){const m=document.getElementById("msgLogin");btnLogin.textContent="Ingresando...";try{const r=await api({accion:"loginCompleto",dni:dni.value.trim(),password:pass.value});if(!r.ok){m.textContent=r.error;}else{dniActual=dni.value.trim();alumno=r.alumno;carrerasAlumno=r.carreras||[r.alumno];personales=r.personales||{};saludo.textContent="Hola, "+alumno.nombre;if(carrerasAlumno.length>1)mostrarSelectorCarreras();else entrarApp();api({accion:"getMisInscripciones",dni:dniActual}).then(x=>{if(x.ok)cacheInsc=x;});}}catch(e){m.textContent="Error de conexión";}btnLogin.textContent="Ingresar";}
 function salir(){alumno=null;pass.value="";mostrar("vistaLogin");}
 const MENU=[["📋","FICHA DE DATOS"],["📝","EXAMENES"],["🧾","MIS RECIBOS"],["🎓","MI CARRERA"],["🕒","HORARIOS"],["📑","TRÁMITES"],["💬","AYUDA"],["💻","CAMPUS VIRTUAL"]];function volver(){if(enExamenes){enExamenes=false;abrir(1);}else mostrar("vistaInicio");}
 function armarBotones(){botones.innerHTML=MENU.map((b,i)=>`<button onclick="abrir(${i})" class="bg-white rounded-3xl card p-5 min-h-[120px] flex flex-col items-center justify-center gap-2 active:scale-95 transition"><span class="text-4xl">${b[0]}</span><span class="font-black text-[13px] text-center">${b[1]}</span></button>`).join("");}
@@ -202,6 +202,24 @@ async function enviarAnalitico(){
     </div>`;
   }catch(e){ m.textContent = "❌ Error de conexión"; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; }
 }
+function entrarApp(){
+  carreraTxt.textContent = alumno.carrera + " · " + alumno.turno;
+  document.getElementById("btnCarrera").classList.toggle("hidden", carrerasAlumno.length<2);
+  armarBotones(); mostrar("vistaInicio");
+}
+function mostrarSelectorCarreras(){
+  carreraTxt.textContent = "Elegí tu carrera";
+  document.getElementById("btnCarrera").classList.add("hidden");
+  botones.innerHTML = carrerasAlumno.map((c,i)=>`
+    <button onclick="elegirCarrera(${i})" class="col-span-2 bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left">
+      <span class="text-4xl">🎓</span>
+      <span><span class="font-black block">${c.carrera}</span>
+      <span class="text-xs text-gray-400 font-bold">Turno ${c.turno} · División ${c.division||"-"}</span></span>
+      <span class="ml-auto text-gray-300 text-2xl">›</span>
+    </button>`).join("");
+  mostrar("vistaInicio");
+}
+function elegirCarrera(i){ alumno = carrerasAlumno[i]; entrarApp(); }
 function pintarInscripciones(r){if(!r.ok){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">${r.error}</div>`;return;}
 const pend=r.inscripciones.filter(x=>x.estado==="PENDIENTE"),conf=r.inscripciones.filter(x=>x.estado==="CONFIRMADA"),bajas=r.inscripciones.filter(x=>x.estado==="BAJA");
 const card=(x,color,txt)=>`<div class="bg-white rounded-3xl card p-5 flex items-center justify-between gap-3"><div><p class="font-bold">${x.materia}</p><p class="text-xs text-gray-400 font-bold mt-1">${String(x.llamado).includes("1")?"1° Llamado":String(x.llamado).includes("2")?"2° Llamado":""}${x.periodo?" · "+x.periodo:""}</p></div><span class="text-[11px] font-black px-3 py-1 rounded-full ${color} whitespace-nowrap">${txt}</span></div>`;
