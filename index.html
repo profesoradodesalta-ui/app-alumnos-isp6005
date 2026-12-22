@@ -2,9 +2,12 @@
 </script><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6}.card{box-shadow:0 4px 20px rgba(0,0,0,.06)}input{outline:none}input:focus{border-color:#8B1220!important;box-shadow:0 0 0 3px rgba(139,18,32,.15)}@keyframes isi{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-14px) rotate(4deg)}50%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(-8px) rotate(3deg)}}
 .isi{animation:isi 1.6s ease-in-out infinite}</style></head>
 <body><main class="max-w-[430px] mx-auto min-h-screen bg-[#F8F7F5] relative pb-24">
+<div id="portada" onclick="cerrarPortada()" style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .7s">
+<img src="portada.jpg" style="width:100%;max-width:430px;max-height:100%;object-fit:contain">
+</div>
 <!-- LOGIN -->
 <section id="vistaLogin" class="px-6 pt-10 relative">
-<img src="isi.gif" class="absolute right-1 top-1 w-24 h-24 object-contain pointer-events-none mix-blend-multiply">
+<img src="isi-nuevo.png" class="isi absolute right-1 top-1 w-24 h-24 object-contain pointer-events-none mix-blend-multiply">
 <div class="text-center"><img src="logo.jpg" class="w-36 h-36 object-contain mx-auto rounded-3xl card bg-white p-2"><h1 class="text-2xl font-black mt-4 text-[#7A0E1A]">APP ALUMNOS</h1><p class="text-sm text-gray-500">Instituto Superior del Profesorado de Salta N° 6005</p></div>
 <div class="mt-8 space-y-3">
 <input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI · 8 dígitos" class="w-full p-4 rounded-2xl border-2 border-gray-200 text-lg bg-white">
@@ -42,6 +45,8 @@ let alumno=null,personales={},dniActual="",cacheInsc=null,enExamenes=false,carre
 async function api(data){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});return await r.json();}
 function mostrar(id){["vistaLogin","vistaCrear","vistaInicio","vistaSector"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==id));window.scrollTo(0,0);}
 async function crear(){const m=document.getElementById("msgCrear");if(passC.value!==passC2.value){m.textContent="Las contraseñas no coinciden";return;}btnCrear.textContent="Creando...";try{const r=await api({accion:"crearPassword",dni:dniC.value.trim(),email:emailC.value.trim(),password:passC.value});m.textContent=r.ok?"✅ Contraseña creada. Ahora ingresá.":r.error;if(r.ok)setTimeout(()=>{dni.value=dniC.value;mostrar("vistaLogin")},1200);}catch(e){m.textContent="Error de conexión";}btnCrear.textContent="Crear mi contraseña";}
+function cerrarPortada(){const p=document.getElementById("portada");if(!p)return;p.style.opacity="0";p.style.pointerEvents="none";setTimeout(()=>p.remove(),750);}
+setTimeout(cerrarPortada,2400);
 fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({accion:"ping"})}).catch(()=>{});
 async function login(){const m=document.getElementById("msgLogin");btnLogin.textContent="Ingresando...";try{const r=await api({accion:"loginCompleto",dni:dni.value.trim(),password:pass.value});if(!r.ok){m.textContent=r.error;}else{dniActual=dni.value.trim();alumno=r.alumno;carrerasAlumno=r.carreras||[r.alumno];personales=r.personales||{};saludo.textContent="Hola, "+alumno.nombre;if(carrerasAlumno.length>1)mostrarSelectorCarreras();else entrarApp();api({accion:"getMisInscripciones",dni:dniActual}).then(x=>{if(x.ok)cacheInsc=x;});}}catch(e){m.textContent="Error de conexión";}btnLogin.textContent="Ingresar";}
 function salir(){ alumno=null; cacheInsc=null; cacheMiCarrera=null; pass.value=""; mostrar("vistaLogin"); }
@@ -59,7 +64,7 @@ else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...
 </div>`;}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
 else if(i===5){h=`<div class="space-y-4">${[["🗂","MIS SOLICITUDES","mis-solicitudes"],["📄","CONSTANCIA DE ALUMNO REGULAR","https://isp-sal.infd.edu.ar/sitio/constancia-de-alumno-regular/"],["📊","ANALÍTICO / ESTADO CURRICULAR","https://isp-sal.infd.edu.ar/sitio/analitico-estado-curricular/"],["🔁","EQUIVALENCIAS","https://isp-sal.infd.edu.ar/sitio/equivalencias/"],["🎓","TÍTULOS","https://isp-sal.infd.edu.ar/sitio/titulos/"]].map(b=>`<button onclick="abrirTramite('${b[1]}','${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===6){h=`<div class="bg-white rounded-3xl card p-6 text-center">
-<img src="isi.gif" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
+<img src="isi-nuevo.png" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
 <p class="text-sm text-gray-500 mt-1">Te ayudo a moverte por la app. ¿Qué necesitás?</p>
 <div class="space-y-3 mt-5 text-left">
@@ -78,7 +83,7 @@ else{const esBaja=t==="baja";tituloSector.textContent=esBaja?"BAJA DE EXAMEN":"I
 contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden relative" style="height:78vh">
   <div id="cargandoFrame" class="absolute inset-0 bg-[#F8F7F5] flex flex-col items-center justify-center gap-4 z-10">
     <div class="bg-white rounded-3xl card px-5 py-3 font-black text-[#7A0E1A] animate-bounce">¡Ya casi! Cargando...</div>
-<img src="isi.gif" class="w-44 h-44 object-contain mix-blend-multiply">
+<img src="isi-nuevo.png" class="w-44 h-44 object-contain mix-blend-multiply">
     <div class="w-10 h-10 rounded-full border-4 border-gray-200 border-t-[#8B1220] animate-spin"></div>
     <p class="font-black text-[#7A0E1A]">Cargando...</p>
   </div>
@@ -160,7 +165,7 @@ async function enviarConstancia(){
     if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; return; }
     contenidoSector.innerHTML = `
     <div class="bg-white rounded-3xl card p-6 text-center">
-      <img src="isi.gif" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <img src="isi-nuevo.png" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
       <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
       <p class="text-sm text-gray-500 mt-2">${cantidadSel} constancia${cantidadSel>1?"s":""} de alumno regular</p>
       <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
@@ -204,7 +209,7 @@ async function enviarAnalitico(){
     if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; return; }
     contenidoSector.innerHTML = `
     <div class="bg-white rounded-3xl card p-6 text-center">
-      <img src="isi.gif" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <img src="isi-nuevo.png" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
       <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
       <p class="text-sm text-gray-500 mt-2">Analítico / Estado Curricular</p>
       <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
@@ -281,7 +286,7 @@ function descargarPrograma(url){
 let cacheMiCarrera = null;
 async function abrirMiCarrera(tipo){
   tituloSector.textContent = tipo === "correl" ? "CORRELATIVIDADES" : "PROGRAMAS";
-  contenidoSector.innerHTML = `<div class="text-center py-10"><img src="isi.gif" class="w-24 mx-auto"><p class="text-sm text-gray-500 mt-2">Cargando...</p></div>`;
+  contenidoSector.innerHTML = `<div class="text-center py-10"><img src="isi-nuevo.png" class="w-24 mx-auto"><p class="text-sm text-gray-500 mt-2">Cargando...</p></div>`;
   mostrar("vistaSector");
   try{
     if(!cacheMiCarrera){
