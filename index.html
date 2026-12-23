@@ -403,6 +403,10 @@ async function hayHuella(){
   catch(e){return false;}
 }
 hayHuella().then(ok=>{
+    if(/iphone|ipad/i.test(navigator.userAgent)){
+    document.getElementById("btnHuella").textContent="😊 Ingresar con Face ID";
+    document.getElementById("btnActivarHuella").textContent="😊 Activar Face ID en este iPhone";
+  }
   if(!ok) return;
   if(localStorage.getItem("isp_huella_cred"))
     document.getElementById("btnHuella").classList.remove("hidden");
@@ -446,5 +450,4 @@ async function ingresarHuella(){
     login();
   }catch(e){m.textContent="Huella no reconocida, probá de nuevo";}
 }
-</script>  
 </script><script src="https://asistente-isps6005-cf.profesoradodesalta.workers.dev/widget.js" data-modo="app" data-titulo="Isi · Asistente ISP 6005" data-color="#7A0E1A" data-imagen="https://app-alumnos-isp6005.vercel.app/isi-chat.png" defer></script></body></html>
