@@ -408,7 +408,7 @@ hayHuella().then(ok=>{
     document.getElementById("btnActivarHuella").textContent="😊 Activar Face ID en este iPhone";
   }
   if(!ok) return;
-  if(localStorage.getItem("isp_huella_cred"))
+  if(localStorage.getItem("isp_face_cred"))
     document.getElementById("btnHuella").classList.remove("hidden");
   else
     document.getElementById("btnActivarHuella").classList.remove("hidden");
@@ -428,9 +428,9 @@ async function activarHuella(){
       authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"required"},
       timeout:60000
     }});
-    localStorage.setItem("isp_huella_cred",b64u(cred.rawId));
-    localStorage.setItem("isp_huella_dni",dni.value.trim());
-    localStorage.setItem("isp_huella_pass",btoa(pass.value));
+    localStorage.setItem("isp_face_cred",b64u(cred.rawId));
+    localStorage.setItem("isp_face_dni",dni.value.trim());
+    localStorage.setItem("isp_face_pass",btoa(pass.value));
     document.getElementById("btnActivarHuella").classList.add("hidden");
     document.getElementById("btnHuella").classList.remove("hidden");
     m.textContent="✅ Huella activada. La próxima entrás con el dedo.";
@@ -444,8 +444,8 @@ async function ingresarHuella(){
       userVerification:"required",
       timeout:60000
     }});
-    dni.value=localStorage.getItem("isp_huella_dni")||"";
-    pass.value=atob(localStorage.getItem("isp_huella_pass")||"");
+    dni.value=localStorage.getItem("isp_face_dni")||"";
+    pass.value=atob(localStorage.getItem("isp_face_pass")||"");
     login();
   }catch(e){m.textContent="Huella no reconocida, probá de nuevo";}
 }
