@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>APP ALUMNOS · ISP 6005</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7A0E1A"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="logo.jpg"><script src="https://cdn.tailwindcss.com">document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(!document.getElementById("vistaLogin").classList.contains("hidden"))login();else if(!document.getElementById("vistaCrear").classList.contains("hidden"))crear();});
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>APP ALUMNOS · ISP 6005</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7A0E1A"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><script src="https://cdn.tailwindcss.com">document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(!document.getElementById("vistaLogin").classList.contains("hidden"))login();else if(!document.getElementById("vistaCrear").classList.contains("hidden"))crear();});
 </script><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f4f6}.card{box-shadow:0 4px 20px rgba(0,0,0,.06)}input{outline:none}input:focus{border-color:#8B1220!important;box-shadow:0 0 0 3px rgba(139,18,32,.15)}@keyframes isi{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-14px) rotate(4deg)}50%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(-8px) rotate(3deg)}}
 .isi{animation:isi 1.6s ease-in-out infinite}</style></head>
 <body><main class="max-w-[430px] mx-auto min-h-screen bg-[#F8F7F5] relative pb-24">
@@ -7,7 +7,7 @@
 </div>
 <!-- LOGIN -->
 <section id="vistaLogin" class="px-6 pt-10 relative">
-<img src="isi-nuevo.png" class="isi absolute right-1 top-1 w-24 h-24 object-contain pointer-events-none mix-blend-multiply">
+<video src="isi-saluda.mp4" autoplay muted loop playsinline class="absolute right-1 top-1 w-24 h-24 object-contain pointer-events-none mix-blend-multiply"></video>
 <div class="text-center"><img src="logo.jpg" class="w-36 h-36 object-contain mx-auto rounded-3xl card bg-white p-2"><h1 class="text-2xl font-black mt-4 text-[#7A0E1A]">APP ALUMNOS</h1><p class="text-sm text-gray-500">Instituto Superior del Profesorado de Salta N° 6005</p></div>
 <div class="mt-8 space-y-3">
 <input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI · 8 dígitos" class="w-full p-4 rounded-2xl border-2 border-gray-200 text-lg bg-white">
@@ -36,7 +36,7 @@
 <!-- SECTOR -->
 <section id="vistaSector" class="hidden px-5 pt-5"><button onclick="volver()" class="text-2xl">←</button><h2 id="tituloSector" class="text-xl font-black my-3"></h2><div id="contenidoSector"></div></section>
 <!-- CHAT -->
-<button onclick="document.getElementById('chat').classList.toggle('hidden')" class="fixed bottom-5 right-5 w-16 h-16 rounded-full bg-[#8B1220] text-white text-2xl card z-50" style="margin-right:max(0px,calc(50vw - 215px))">💬</button>
+<button onclick="document.getElementById('chat').classList.toggle('hidden')" class="fixed bottom-5 right-5 w-16 h-16 rounded-full bg-white card z-50 overflow-hidden" style="margin-right:max(0px,calc(50vw - 215px))"><img src="icon-192.png" class="w-full h-full object-cover"></button>
 <div id="chat" class="hidden fixed bottom-24 right-5 w-[340px] max-w-[90vw] bg-white rounded-3xl card z-50 overflow-hidden" style="margin-right:max(0px,calc(50vw - 215px))"><div class="bg-[#7A0E1A] text-white p-4 font-bold">Asistente ISP 6005</div><div class="p-4 text-sm">Hola 👋 ¿En qué te ayudo?</div><div class="p-3 flex gap-2"><input id="chatInput" placeholder="Escribí tu consulta..." class="flex-1 border rounded-xl p-3"><button class="bg-[#8B1220] text-white px-4 rounded-xl">➤</button></div></div>
 </main>
 <script>
@@ -64,7 +64,7 @@ else if(i===2){h=`<div class="text-center text-gray-500 p-6">Cargando recibos...
 </div>`;}else if(i===4){h=`<div class="bg-white rounded-3xl card p-5"><p class="font-black mb-1">${alumno.carrera}</p><p class="text-xs text-gray-400 font-bold mb-4">Turno ${alumno.turno}</p><div id="horarioContenido"><div class="text-center text-gray-500 p-6">Cargando horario...</div></div></div>`;setTimeout(cargarHorarios,50);}
 else if(i===5){h=`<div class="space-y-4">${[["🗂","MIS SOLICITUDES","mis-solicitudes"],["📄","CONSTANCIA DE ALUMNO REGULAR","https://isp-sal.infd.edu.ar/sitio/constancia-de-alumno-regular/"],["📊","ANALÍTICO / ESTADO CURRICULAR","https://isp-sal.infd.edu.ar/sitio/analitico-estado-curricular/"],["🔁","EQUIVALENCIAS","https://isp-sal.infd.edu.ar/sitio/equivalencias/"],["🎓","TÍTULOS","https://isp-sal.infd.edu.ar/sitio/titulos/"]].map(b=>`<button onclick="abrirTramite('${b[1]}','${b[2]}')" class="w-full bg-white rounded-3xl card p-6 flex items-center gap-4 active:scale-95 transition text-left"><span class="text-4xl">${b[0]}</span><span class="font-black">${b[1]}</span><span class="ml-auto text-gray-300 text-2xl">›</span></button>`).join("")}</div>`;}
 else if(i===6){h=`<div class="bg-white rounded-3xl card p-6 text-center">
-<img src="isi-nuevo.png" class="w-40 h-40 object-contain mx-auto mix-blend-multiply">
+<video src="isi-ayuda.mp4" autoplay muted loop playsinline class="w-40 h-40 object-contain mx-auto mix-blend-multiply"></video>
 <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Hola! Soy Isi 👋</p>
 <p class="text-sm text-gray-500 mt-1">Te ayudo a moverte por la app. ¿Qué necesitás?</p>
 <div class="space-y-3 mt-5 text-left">
@@ -83,7 +83,7 @@ else{const esBaja=t==="baja";tituloSector.textContent=esBaja?"BAJA DE EXAMEN":"I
 contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card overflow-hidden relative" style="height:78vh">
   <div id="cargandoFrame" class="absolute inset-0 bg-[#F8F7F5] flex flex-col items-center justify-center gap-4 z-10">
     <div class="bg-white rounded-3xl card px-5 py-3 font-black text-[#7A0E1A] animate-bounce">¡Ya casi! Cargando...</div>
-<img src="isi-nuevo.png" class="w-44 h-44 object-contain mix-blend-multiply">
+<video src="isi-espera.mp4" autoplay muted loop playsinline class="w-44 h-44 object-contain mix-blend-multiply"></video>
     <div class="w-10 h-10 rounded-full border-4 border-gray-200 border-t-[#8B1220] animate-spin"></div>
     <p class="font-black text-[#7A0E1A]">Cargando...</p>
   </div>
@@ -110,7 +110,7 @@ async function cargarMisSolicitudes(){
     const r = await api({accion:"getMisSolicitudes", dni:dniActual});
     if(!r.ok || !r.solicitudes.length){
       contenidoSector.innerHTML = `<div class="bg-white rounded-3xl card p-6 text-center">
-        <img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto">
+        <video src="isi-saluda.mp4" autoplay muted loop playsinline class="w-28 h-28 object-contain mx-auto mix-blend-multiply"></video>
         <p class="font-black text-[#7A0E1A] mt-2">Todavía no pediste ningún trámite</p>
         <p class="text-sm text-gray-500">Cuando solicites una constancia, aparece acá.</p></div>`;
       return;
@@ -165,7 +165,7 @@ async function enviarConstancia(){
     if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR CONSTANCIA"; b.disabled = false; return; }
     contenidoSector.innerHTML = `
     <div class="bg-white rounded-3xl card p-6 text-center">
-      <img src="isi-nuevo.png" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <video src="isi-exito.mp4" autoplay muted loop playsinline class="w-36 h-36 object-contain mx-auto mix-blend-multiply"></video>
       <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
       <p class="text-sm text-gray-500 mt-2">${cantidadSel} constancia${cantidadSel>1?"s":""} de alumno regular</p>
       <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
@@ -209,7 +209,7 @@ async function enviarAnalitico(){
     if(!r.ok){ m.textContent = "❌ " + r.error; b.textContent = "SOLICITAR ANALÍTICO"; b.disabled = false; return; }
     contenidoSector.innerHTML = `
     <div class="bg-white rounded-3xl card p-6 text-center">
-      <img src="isi-nuevo.png" class="w-36 h-36 object-contain mx-auto mix-blend-multiply">
+      <video src="isi-exito.mp4" autoplay muted loop playsinline class="w-36 h-36 object-contain mx-auto mix-blend-multiply"></video>
       <p class="font-black text-[#7A0E1A] text-lg mt-2">¡Solicitud enviada! ✅</p>
       <p class="text-sm text-gray-500 mt-2">Analítico / Estado Curricular</p>
       <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mt-4">
@@ -286,7 +286,7 @@ function descargarPrograma(url){
 let cacheMiCarrera = null;
 async function abrirMiCarrera(tipo){
   tituloSector.textContent = tipo === "correl" ? "CORRELATIVIDADES" : "PROGRAMAS";
-  contenidoSector.innerHTML = `<div class="text-center py-10"><img src="isi-nuevo.png" class="w-24 mx-auto"><p class="text-sm text-gray-500 mt-2">Cargando...</p></div>`;
+  contenidoSector.innerHTML = `<div class="text-center py-10"><video src="isi-espera.mp4" autoplay muted loop playsinline class="w-24 h-24 object-contain mx-auto mix-blend-multiply"></video><p class="text-sm text-gray-500 mt-2">Cargando...</p></div>`;
   mostrar("vistaSector");
   try{
     if(!cacheMiCarrera){
@@ -319,7 +319,7 @@ let h="";
 if(pend.length)h+=`<h3 class="font-black text-sm text-amber-600 mb-2">⏳ PENDIENTES DE CONFIRMACIÓN (${pend.length})</h3><div class="space-y-3 mb-6">${pend.map(x=>card(x,"bg-amber-100 text-amber-700","PENDIENTE")).join("")}</div>`;
 if(conf.length)h+=`<h3 class="font-black text-sm text-green-600 mb-2">✅ CONFIRMADAS (${conf.length})</h3><div class="space-y-3 mb-6">${conf.map(x=>card(x,"bg-green-100 text-green-700","CONFIRMADA")).join("")}</div>`;
 if(bajas.length)h+=`<h3 class="font-black text-sm text-gray-400 mb-2">BAJAS (${bajas.length})</h3><div class="space-y-3">${bajas.map(x=>card(x,"bg-gray-100 text-gray-500","BAJA")).join("")}</div>`;
-contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center"><img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no te inscribiste</p><p class="text-sm text-gray-500">Cuando te inscribas a una mesa, aparece acá.</p></div>`;}
+contenidoSector.innerHTML=h||`<div class="bg-white rounded-3xl card p-6 text-center"><video src="isi-saluda.mp4" autoplay muted loop playsinline class="w-28 h-28 object-contain mx-auto mix-blend-multiply"></video><p class="font-black text-[#7A0E1A] mt-2">Todavía no te inscribiste</p><p class="text-sm text-gray-500">Cuando te inscribas a una mesa, aparece acá.</p></div>`;}
 async function cargarInscripciones(){if(cacheInsc)pintarInscripciones(cacheInsc);try{const r=await api({accion:"getMisInscripciones",dni:dniActual});if(r.ok){cacheInsc=r;if(tituloSector.textContent==="MIS INSCRIPCIONES")pintarInscripciones(r);}}catch(e){if(!cacheInsc)contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}}
 const FECHAS_LINKS={
 "FISICA":{ordinarias:"https://docs.google.[STRIPPED 101 bytes]?gid=1646623193&single=true",extraordinarias:"https://docs.google.com/spreadsheets/d/e/2PACX-1vRCAYvKW90vyaqJPqnaPj8eTc2WP0puvWDxnNzWh6e-_jlFavbl_EecgFFUdYDt5A/pubhtml?gid=566491652&single=true"},
@@ -381,7 +381,7 @@ window.addEventListener("appinstalled",()=>document.getElementById("btnInstalar"
 async function cargarRecibos(){
   try{
     const r=await api({accion:"getMisRecibos",dni:dniActual});
-    if(!r.ok||!r.recibos.length){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center"><img src="isi-saluda.png" class="w-28 h-36 object-contain mx-auto"><p class="font-black text-[#7A0E1A] mt-2">Todavía no tenés recibos</p><p class="text-sm text-gray-500">Cuando confirmes un pago, tu recibo aparece acá.</p></div>`;return;}
+    if(!r.ok||!r.recibos.length){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center"><video src="isi-saluda.mp4" autoplay muted loop playsinline class="w-28 h-28 object-contain mx-auto mix-blend-multiply"></video><p class="font-black text-[#7A0E1A] mt-2">Todavía no tenés recibos</p><p class="text-sm text-gray-500">Cuando confirmes un pago, tu recibo aparece acá.</p></div>`;return;}
     contenidoSector.innerHTML=r.recibos.map(x=>`
       <div class="bg-white rounded-3xl card p-5 mb-4">
         <div class="flex items-center justify-between gap-3">
