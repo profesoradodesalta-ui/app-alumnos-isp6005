@@ -13,6 +13,8 @@
 <input id="dni" inputmode="numeric" maxlength="8" placeholder="DNI · 8 dígitos" class="w-full p-4 rounded-2xl border-2 border-gray-200 text-lg bg-white">
 <input id="pass" type="password" placeholder="Contraseña" class="w-full p-4 rounded-2xl border-2 border-gray-200 text-lg bg-white">
 <button onclick="login()" id="btnLogin" class="w-full p-4 rounded-2xl bg-[#8B1220] text-white font-bold text-lg">Ingresar</button>
+<button id="btnHuella" onclick="ingresarHuella()" class="hidden w-full p-4 rounded-2xl bg-[#1B4F9C] text-white font-black text-lg">👆 Ingresar con huella</button>
+<button id="btnActivarHuella" onclick="activarHuella()" class="hidden w-full text-[#1B7FA6] font-semibold">👆 Activar huella en este celular</button>
 <p id="msgLogin" class="text-center text-sm min-h-[20px]"></p>
 <button onclick="mostrar('vistaCrear')" class="w-full text-[#1B4F9C] font-semibold">Primera vez · Crear contraseña</button>
 <button id="btnInstalar" onclick="instalarApp()" class="hidden w-full p-4 rounded-2xl bg-[#1B7FA6] text-white font-black text-lg">📲 INSTALAR APP</button>
@@ -392,4 +394,57 @@ async function cargarRecibos(){
       </div>`).join("");
   }catch(e){contenidoSector.innerHTML=`<div class="bg-white rounded-3xl card p-6 text-center">Error de conexión</div>`;}
 }
+<script>
+function b64u(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function deB64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+async function hayHuella(){
+  if(!window.PublicKeyCredential) return false;
+  try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}
+  catch(e){return false;}
+}
+hayHuella().then(ok=>{
+  if(!ok) return;
+  if(localStorage.getItem("isp_huella_cred"))
+    document.getElementById("btnHuella").classList.remove("hidden");
+  else
+    document.getElementById("btnActivarHuella").classList.remove("hidden");
+});
+async function activarHuella(){
+  const m=document.getElementById("msgLogin");
+  if(!dni.value.trim()||!pass.value){m.textContent="Primero escribí tu DNI y contraseña";return;}
+  m.textContent="Verificando...";
+  try{
+    const r=await api({accion:"login",dni:dni.value.trim(),password:pass.value});
+    if(!r.ok){m.textContent=r.error;return;}
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"APP ALUMNOS ISP 6005"},
+      user:{id:new TextEncoder().encode(dni.value.trim()),name:dni.value.trim(),displayName:"Alumno ISP 6005"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+      timeout:60000
+    }});
+    localStorage.setItem("isp_huella_cred",b64u(cred.rawId));
+    localStorage.setItem("isp_huella_dni",dni.value.trim());
+    localStorage.setItem("isp_huella_pass",btoa(pass.value));
+    document.getElementById("btnActivarHuella").classList.add("hidden");
+    document.getElementById("btnHuella").classList.remove("hidden");
+    m.textContent="✅ Huella activada. La próxima entrás con el dedo.";
+  }catch(e){m.textContent="No se pudo activar la huella";}
+}
+async function ingresarHuella(){
+  const m=document.getElementById("msgLogin");
+  try{
+    await navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:"public-key",id:deB64u(localStorage.getItem("isp_huella_cred"))}],
+      userVerification:"required",
+      timeout:60000
+    }});
+    dni.value=localStorage.getItem("isp_huella_dni")||"";
+    pass.value=atob(localStorage.getItem("isp_huella_pass")||"");
+    login();
+  }catch(e){m.textContent="Huella no reconocida, probá de nuevo";}
+}
+</script>  
 </script><script src="https://asistente-isps6005-cf.profesoradodesalta.workers.dev/widget.js" data-modo="app" data-titulo="Isi · Asistente ISP 6005" data-color="#7A0E1A" data-imagen="https://app-alumnos-isp6005.vercel.app/isi-chat.png" defer></script></body></html>
