@@ -418,7 +418,7 @@ async function activarHuella(){
   if(!dni.value.trim()||!pass.value){m.textContent="Primero escribí tu DNI y contraseña";return;}
   m.textContent="Verificando...";
   try{
-    const r=await api({accion:"login",dni:dni.value.trim(),password:pass.value});
+    const r=await api({accion:"loginCompleto",dni:dni.value.trim(),password:pass.value});
     if(!r.ok){m.textContent=r.error;return;}
     const cred=await navigator.credentials.create({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
