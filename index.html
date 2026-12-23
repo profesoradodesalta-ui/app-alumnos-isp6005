@@ -425,7 +425,7 @@ async function activarHuella(){
       rp:{name:"APP ALUMNOS ISP 6005"},
       user:{id:new TextEncoder().encode(dni.value.trim()),name:dni.value.trim(),displayName:"Alumno ISP 6005"},
       pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"required"},
       timeout:60000
     }});
     localStorage.setItem("isp_huella_cred",b64u(cred.rawId));
@@ -441,7 +441,6 @@ async function ingresarHuella(){
   try{
     await navigator.credentials.get({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
-      allowCredentials:[{type:"public-key",id:deB64u(localStorage.getItem("isp_huella_cred"))}],
       userVerification:"required",
       timeout:60000
     }});
